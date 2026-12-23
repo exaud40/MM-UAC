@@ -1,0 +1,10 @@
+# Simulator, learners, experiments and plots
+numpy>=1.24
+scipy>=1.10
+pandas>=1.5
+matplotlib>=3.7
+torch>=2.0          # learners (CPU is sufficient) and the OSDaR23 detector
+# Data preparation only (data/cache.py reads images)
+pillow>=9.5
+# Tests
+pytest>=7.0
