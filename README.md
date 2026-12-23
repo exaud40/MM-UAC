@@ -20,9 +20,9 @@ python main.py data-detector table --cache dataset/cache_ladder --ckpt dataset/d
 
 ## Training and evaluation
 ```bash
-python main.py bandwidth        # convex vs. equal bandwidth split      
-python main.py sweeps           # cost vs. lambda, interval, MEC speed  
-python main.py online-learning  # online learners vs. best fixed action/IDEAL 
+python main.py bandwidth             
+python main.py sweeps            
+python main.py online-learning  
 
 python main.py plot-bandwidth   
 python main.py plot-sweeps      
