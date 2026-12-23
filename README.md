@@ -11,7 +11,7 @@ pip install -r requirements.txt
 Download OSDaR23 Dataset and pre-process:
 
 ```bash
-python main.py data-index        --root <OSDaR23 dir> --out dataset/index.json
+python main.py data-index        --root D:/datasets/OSDaR23 --out dataset/index.json
 python main.py data-cache        --index dataset/index.json --out dataset/cache
 python main.py data-lidar-ladder --index dataset/index.json --old dataset/cache --out dataset/cache_ladder
 python main.py data-detector train --cache dataset/cache_ladder --fold 0,1,2,3,4 --out dataset/det
