@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 20:35:26 2026
+Created on Sat Dec 26 13:23:31 2026
 
 @author: Exaud
 """
 
-from __future__ import annotations
-
 import numpy as np
-
+#from __future__ import annotations
 from data import cache as C
 
 STRIDE = 2
@@ -26,8 +24,6 @@ def load_frame(path):
 
 
 def build_input(z, levels, mask):
-    """levels = (camera, lidar, radar) in {0,1,2} 
-    mask bits camera=1, lidar=2, radar=4."""
     x = np.zeros((N_IN, C.NX, C.NY), np.float32)
     if mask & 2:
         x[0:3] = z["lidar"][levels[1]] / 255.0
@@ -40,8 +36,8 @@ def build_input(z, levels, mask):
 
 
 def make_targets(gt):
-    """gt: list of [cls, x, y, z, sx, sy, sz, yaw] -> heat (7,HH,WW), 
-    offset (2,HH,WW), centre mask (HH,WW)."""
+    """gt: list of [cls, x, y, z, sx, sy, sz, yaw] 
+    -> heat (7,HH,WW), offset (2,HH,WW), centre mask (HH,WW)."""
     heat = np.zeros((N_CLS, HH, WW), np.float32)
     off = np.zeros((2, HH, WW), np.float32)
     cm = np.zeros((HH, WW), np.float32)
@@ -63,9 +59,9 @@ def gt_array(gt):
     """-> (M,3) [cls, x, y]."""
     return np.array([[g[0], g[1], g[2]] for g in gt], float).reshape(-1, 3)
 
+
 # metrics
 def match_frame(dets, gts):
-    """dets (N,4) [cls,score,x,y], gts (M,3) [cls,x,y]; greedy by score within a class -> (tp flags, n_gt per class)."""
     tp = np.zeros(len(dets), bool)
     ngt = np.bincount(gts[:, 0].astype(int), minlength=N_CLS) if len(gts) else np.zeros(N_CLS, int)
     for c in range(N_CLS):
@@ -113,10 +109,6 @@ def average_precision(scores, tp, n_gt):
 
 
 def dataset_map(frames):
-    """create frames
-    iterable of (dets (N,4), gts (M,3))
-    -> (mAP over classes with ground truth,
-        per-class AP, n_gt per class)."""
     sc = [[] for _ in range(N_CLS)]
     tpl = [[] for _ in range(N_CLS)]
     ng = np.zeros(N_CLS, int)

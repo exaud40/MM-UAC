@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:49:39 2026
+Created on Sun Dec 27 01:01:49 2026
 
 @author: Exaud
 """
@@ -38,10 +38,8 @@ class MMUAC:
         self.sigma2 = 1.0
         self.last_best = np.array([1.0, 1.0, 1.0, 1.0])
 
-
     # encoding 
     def encode(self, s, acts):
-        """s: (obs_dim,) or (K, obs_dim); acts: (K, 4) levels and migration bit -> (K, obs_dim + 13)."""
         K = len(acts)
         s = np.broadcast_to(s, (K, self.obs_dim))
         oh = np.zeros((K, 12))
@@ -113,9 +111,6 @@ class MMUAC:
         self.n = min(self.n + 1, len(self.buf["G"]))
 
     def _value(self, s2):
-        """max over...
-        shared random pool + each state's actor action...
-        of the target-net mean Q."""
         B = len(s2)
         pool = np.concatenate([self.rng.integers(0, 4, (16, 3)), self.rng.integers(0, 2, (16, 1))], axis=1).astype(float)
         own = np.round(self.actor.forward(s2) * ACT_SCALE)

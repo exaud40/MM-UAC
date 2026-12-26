@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:41:18 2026
+Created on Sat Dec 26 13:31:55 2026
 
 @author: Exaud
 """
 
-from __future__ import annotations
 
 import argparse
 import io
@@ -16,10 +15,10 @@ import time
 import zlib
 from multiprocessing import Pool
 from pathlib import Path
-
 import numpy as np
 from PIL import Image
 from scipy.ndimage import map_coordinates
+from __future__ import annotations
 
 X_MIN, X_MAX, Y_MIN, Y_MAX, RES = -10.0, 150.0, -25.0, 25.0, 0.25
 Z_MIN, Z_MAX = -2.0, 10.0
@@ -35,7 +34,7 @@ YS = Y_MIN + (np.arange(NY) + 0.5) * RES
 GX, GY = np.meshgrid(XS, YS, indexing="ij")                    # (NX, NY)
 
 
-# LiDAR
+#  LiDAR
 def parse_pcd_ascii(path):
     import pandas as pd
     n_header = 0
@@ -123,7 +122,7 @@ class CameraModel:
         return self.K[0, 0] * xn + self.K[0, 2], self.K[1, 1] * yn + self.K[1, 2], z
 
     def ipm(self, width, height):
-        """Pixel coordinates of every BEV cell on the plane z = 0; valid = visible in front of the camera."""
+        
         P = np.stack([GX.ravel(), GY.ravel(), np.zeros(GX.size)], axis=1)
         u, v, z = self.project(P)
         valid = (z > 0.5) & (u >= 0) & (u <= width - 1) & (v >= 0) & (v <= height - 1)
@@ -141,7 +140,7 @@ def jpeg_roundtrip(img, scale, quality):
 
 
 def camera_bev(img_arr, scale, u, v, valid):
-    """img_arr (h, w, 3) decoded at `scale`; (u, v) full-resolution pixel coords per cell."""
+    
     us, vs = (u + 0.5) * scale - 0.5, (v + 0.5) * scale - 0.5
     out = np.zeros((3, NX, NY), np.uint8)
     for c in range(3):
@@ -176,7 +175,7 @@ def radar_levels(img, u, v, valid, box):
     return out, sizes
 
 
-# for one frame
+# one frame
 _IPM_CACHE = {}
 
 
@@ -217,7 +216,7 @@ def build_frame(task):
     return rec["seq"], rec["key"], f"{time.time() - t0:.1f}s"
 
 
-#labels, folds, camera choice
+# labels, folds, camera choice
 def class_gt(ol, key):
     types = {oid: o.get("type", "unknown") for oid, o in ol.get("objects", {}).items()}
     out = []
@@ -271,6 +270,8 @@ def main():
     (out / "frames").mkdir(parents=True, exist_ok=True)
     idx = json.load(open(a.index, encoding="utf-8"))
     frames = idx["frames"]
+    if not frames:
+        raise SystemExit(f"{a.index} contains no frames; run data-index with the folder that holds the *_labels.json files")
     if a.limit:
         step = max(len(frames) // a.limit, 1)
         frames = frames[::step][: a.limit]

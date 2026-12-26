@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 20:43:52 2026
+Created on Sat Dec 26 13:28:44 2026
 
 @author: Exaud
 """
+
 import argparse
 import glob
 import json
@@ -47,6 +48,10 @@ def main():
     a = ap.parse_args()
 
     label_files = sorted(glob.glob(os.path.join(a.root, "**", "*_labels.json"), recursive=True))
+    if not label_files:
+        raise SystemExit(f"no *_labels.json found under {a.root}\n--root must be the folder where the OSDaR23 archives are extracted (it contains the sequence folders, each with its *_labels.json)")
+    for p in (a.out, a.report):
+        os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
     frames, seq_info = [], {}
     bbox_cs, cuboid_cs = Counter(), Counter()
     cls_cuboids, cls_frames = Counter(), Counter()

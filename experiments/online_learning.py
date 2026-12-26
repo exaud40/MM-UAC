@@ -1,15 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:43:58 2026
+Created on Sat Dec 26 13:59:46 2026
 
 @author: Exaud
 """
 
 import csv, time
 from pathlib import Path
-
 import numpy as np
-
 from config import Config, parser
 from mmuac.envs import OffloadingEnv, RealData
 from mmuac.utils.protocol import ACTIONS, EVAL_SEED0, collect, eta_rule, live, train
@@ -37,7 +35,7 @@ def main():
             best = int(np.argmin(C.mean(1)))
             h_ep = np.array([C[best][epi == s].mean() for s in ev_s])
             h = float(h_ep.mean())
-            print(f"\n varrho {rho:g} T^max {tmax:g} | IDEAL {[int(x) for x in ACTIONS[best]]} cost {h:.2f}", flush=True)
+            print(f"\n varrho {rho:g} T^max {tmax:g} | HINDSIGHT-BEST {[int(x) for x in ACTIONS[best]]} cost {h:.2f}", flush=True)
             for name, spec in LEARNERS:
                 kw = {k: v for k, v in spec.items() if k != "kind"}
                 res = [live(cfg, data, train(spec["kind"], cfg, data, a.episodes, sd, **kw)[0], ev_s) for sd in range(a.seeds)]

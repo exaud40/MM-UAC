@@ -1,16 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 20:38:52 2026
+Created on Sat Dec 26 13:26:27 2026
 
 @author: Exaud
 """
+
+import numpy as np
+from data import cache as C
 import argparse, csv, json, shutil, time
 from multiprocessing import Pool
 from pathlib import Path
-
-import numpy as np
-
-from data import cache as C
 
 
 def voxel_downsample(pts, size):
@@ -57,6 +56,8 @@ def main():
     (out / "frames").mkdir(parents=True, exist_ok=True)
     shutil.copy(old / "gt.json", out / "gt.json")
     rows = list(csv.DictReader(open(old / "meta.csv", newline="")))
+    if not rows:
+        raise SystemExit(f"{old / 'meta.csv'} has no frames; rerun data-index and data-cache first")
     idx = json.load(open(a.index, encoding="utf-8"))
     recs = {(f["seq"], str(f["key"])): f for f in idx["frames"]}
     tasks = []
@@ -71,7 +72,7 @@ def main():
                 stats[(s, str(k))] = st
             if i % 50 == 0 or i == len(tasks) - 1:
                 print(f"[{i + 1}/{len(tasks)}] {time.time() - t0:.0f}s", flush=True)
-    for r in rows:   # new meta from the written files 
+    for r in rows:   # new meta from the written files (also covers frames skipped because they already existed)
         z = np.load(out / "frames" / f"{r['seq']}__{r['key']}.npz")
         for l in range(3):
             r[f"bytes_lidar_L{l}"] = int(z["payload"][0][l]); r[f"n_points_L{l}"] = int(z["n_points"][l])
@@ -81,7 +82,7 @@ def main():
     print("\nmean LiDAR payload bytes per level:", b.mean(0).round(0), "| relative to L0:", (b.mean(0) / b.mean(0)[0]).round(3))
     if stats:
         occ = np.array([v[2] for v in stats.values()])
-        print("mean occupied-cell fraction per level (this run):", occ.mean(0).round(5), "| relative to L0:", (occ.mean(0) / occ.mean(0)[0]).round(3))
+        print("mean occupied-cell fraction per level:", occ.mean(0).round(5), "| relative to L0:", (occ.mean(0) / occ.mean(0)[0]).round(3))
     print("wrote", out)
 
 

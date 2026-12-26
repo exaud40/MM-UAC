@@ -1,18 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:53:24 2026
+Created on Sat Dec 26 14:04:09 2026
 
 @author: Exaud
 """
 
-from __future__ import annotations
 import math
 import numpy as np
+from __future__ import annotations
 from config import Config
 
 OBS_DIM = 8
 GRID_DT = 0.05
 HORIZON_S = 700.0
+
 
 class RailEnv:
     def __init__(self, cfg: Config, seed: int = 0):
@@ -21,7 +22,7 @@ class RailEnv:
         self._build_path()
         self.reset(seed)
 
-
+ 
     def _build_path(self):
         c = self.cfg
         t = np.arange(0.0, HORIZON_S, GRID_DT)
@@ -37,6 +38,7 @@ class RailEnv:
         return float(self.v_grid[min(int(t / GRID_DT), len(self.v_grid) - 1)])
 
     def boundary_time(self, t: float, m: int) -> float:
+        """First time >= t at which the train reaches the cell edge (m + 0.5) * ISD."""
         xb = (m + 0.5) * self.cfg.isd_m
         i0 = min(int(t / GRID_DT), len(self.x_grid) - 1)
         idx = int(np.searchsorted(self.x_grid[i0:], xb, side="left"))
@@ -44,8 +46,9 @@ class RailEnv:
             return math.inf
         return (i0 + idx) * GRID_DT
 
-    # channel 
+    # channel
     def rate(self, p_w: float, dist_m: float, fade: float) -> float:
+        """Rate of a link that uses the bandwidth share B = W / N of one train."""
         c = self.cfg
         gain_db = c.h_ref_db - 20.0 * math.log10(max(dist_m, c.d_min_m) / c.d_ref_m)
         h = 10.0 ** (gain_db / 10.0) * fade
@@ -58,7 +61,7 @@ class RailEnv:
         g = c.h_ref_db - 20.0 * math.log10(max(dist_m, c.d_min_m) / c.d_ref_m)
         return float(np.clip((g + 75.0) / 40.0, 0.0, 1.0))
 
-    # episode 
+    #  episode 
     def reset(self, seed: int | None = None) -> np.ndarray:
         c = self.cfg
         if seed is not None:

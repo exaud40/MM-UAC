@@ -1,30 +1,27 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:39:57 2026
+Created on Sat Dec 26 13:30:33 2026
 
 @author: Exaud
 """
 
 from __future__ import annotations
-
 import argparse
 import csv
 import itertools
 import json
 import time
 from pathlib import Path
-
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-
 from data import cache as C
 from data import metrics as D
 
 
 
-# model
+#model
 def conv_gn(cin, cout, stride=1):
     return nn.Sequential(nn.Conv2d(cin, cout, 3, stride, 1, bias=False), nn.GroupNorm(8, cout), nn.ReLU(inplace=True))
 
@@ -105,7 +102,7 @@ def decode(heat_logits, off, k=100, thr=0.05):
     return out
 
 
-# dataset
+#data
 class TrainSet(torch.utils.data.Dataset):
     def __init__(self, cache, names, gt):
         self.cache, self.names, self.gt = Path(cache), names, gt
@@ -114,7 +111,7 @@ class TrainSet(torch.utils.data.Dataset):
         return len(self.names)
 
     def __getitem__(self, i):
-        rng = np.random.default_rng()                   
+        rng = np.random.default_rng()                    # fresh entropy per call: workers do not share a seed
         name = self.names[i]
         z = D.load_frame(self.cache / "frames" / f"{name}.npz")
         mask = 7 if rng.random() < 0.4 else int(rng.integers(1, 7))
@@ -162,7 +159,7 @@ def evaluate_map(model, cache, names, gt, device, cfg=((0, 0, 0), 7), amp=False,
     return D.dataset_map(frames)
 
 
-# train
+#train
 def train_fold(a, fold, device):
     cache = Path(a.cache)
     rows, names, folds = read_meta(cache)
@@ -171,6 +168,8 @@ def train_fold(a, fold, device):
     tr = [n for n, f in zip(names, folds) if f not in (fold, vfold)]
     va = [n for n, f in zip(names, folds) if f == fold]            # TEST fold (only logged)
     vl = [n for n, f in zip(names, folds) if f == vfold]           # VALIDATION fold (selects the checkpoint)
+    if not tr:
+        raise SystemExit(f"no training frames for fold {fold} in {cache}; run data-index, data-cache and data-lidar-ladder first")
     ds = TrainSet(cache, tr, gt)
     dl = torch.utils.data.DataLoader(ds, batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True,
                                      pin_memory=device.type == "cuda", persistent_workers=a.workers > 0)
@@ -219,7 +218,7 @@ def train_fold(a, fold, device):
           + ", ".join(f"{C.CLASSES[c]}={aps[c]:.2f}(n={ng[c]})" for c in range(D.N_CLS) if ng[c] > 0), flush=True)
 
 
-# table
+#table
 def unique_cfgs():
     cfgs = []
     for mask in range(1, 8):
@@ -239,6 +238,8 @@ def rank(v):
 def make_table(a, device):
     cache = Path(a.cache)
     rows, names, folds = read_meta(cache)
+    if not rows:
+        raise SystemExit(f"{cache / 'meta.csv'} has no frames; run data-index, data-cache and data-lidar-ladder first")
     gt = json.load(open(cache / "gt.json"))
     cfgs = unique_cfgs()
     Fn = len(names)
@@ -294,7 +295,7 @@ def make_table(a, device):
     print("wrote", out)
 
 
-# self-test
+#self-test
 def selftest(a, device):
     torch.manual_seed(0)
     model = BevNet(w=a.width).to(device)

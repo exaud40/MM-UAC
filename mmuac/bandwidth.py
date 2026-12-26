@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:47:21 2026
+Created on Sat Dec 26 14:01:08 2026
 
 @author: Exaud
 """
 
 from __future__ import annotations
-
 import math
-
 import numpy as np
 from scipy.optimize import minimize
 
@@ -33,7 +31,6 @@ def solve_equal(d, e, B, c, alpha, beta, p):
 
 
 def solve_optimal(d, e, B, c, alpha, beta, p):
-    """Epigraph form solved with SLSQP, started from the equal split...problem is convex."""
     d, e = np.asarray(d, float), np.asarray(e, float)
     n = len(d)
     if n == 1:
@@ -66,7 +63,6 @@ def solve_optimal(d, e, B, c, alpha, beta, p):
 
 
 def check_convexity(trials: int = 2000, seed: int = 0) -> dict:
-    
     rng = np.random.default_rng(seed)
     viol, worst = 0, 0.0
     gaps, gains = [], []
@@ -85,8 +81,6 @@ def check_convexity(trials: int = 2000, seed: int = 0) -> dict:
         excess = fm - 0.5 * (fa + fb)
         worst = max(worst, excess / max(abs(fa) + abs(fb), 1e-12))
         viol += excess > 1e-9 * (abs(fa) + abs(fb))
-        
-        
     for _ in range(60):
         n = 3
         d = rng.uniform(1e6, 2e7, n)

@@ -1,15 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:42:42 2026
+Created on Sat Dec 26 13:58:41 2026
 
 @author: Exaud
 """
 
 import csv, time
 from pathlib import Path
-
 import numpy as np
-
 from config import Config, parser
 from mmuac.envs import OffloadingEnv, RealData
 from mmuac.utils.protocol import EVAL_SEED0, eta_rule, live, train
@@ -20,8 +18,6 @@ TRAINED = (("M-DDPG", dict(kind="mddpg")), ("DBAG", dict(kind="dbag")),
 
 
 def override_b(pol, mode, rng):
-    """Policy that executes the levels of `pol` and replaces the migration bit 
-    ... mode 'none': b = 0, otherwise random."""
     def f(o):
         a = np.array(pol(o), float).copy()
         a[3] = 0.0 if mode == "none" else float(rng.integers(0, 2))

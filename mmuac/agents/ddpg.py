@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:51:18 2026
+Created on Sun Dec 27 01:03:50 2026
 
 @author: Exaud
 """
@@ -12,8 +12,8 @@ from mmuac.agents.nn import MLP
 
 ACT_SCALE = np.array([3.0, 3.0, 3.0, 1.0])
 
+
 def to_env_action(a):
- 
     a = np.asarray(a, float)
     return np.concatenate([np.round(3.0 * a[:3]), [float(a[3] > 0.5)]])
 

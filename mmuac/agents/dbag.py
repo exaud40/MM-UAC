@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:52:13 2026
+Created on Sun Dec 27 01:04:26 2026
 
 @author: Exaud
 """
 
+from __future__ import annotations
+from collections import deque
 import numpy as np
 from config import Config
 from mmuac.agents.ddpg import DDPG
-from __future__ import annotations
-from collections import deque
 
 
 class DBAG(DDPG):
@@ -39,7 +39,7 @@ class DBAG(DDPG):
         idx = self.rng.integers(0, self.n, c.batch)
         s, a, G, s2, disc = (self.buf[k][idx] for k in ("s", "a", "r", "s2", "d"))
         q2 = self.critic_t.forward(np.hstack([s2, self.actor_t.forward(s2)]))[:, 0]
-        y = G + disc * q2                                                            # disc = gamma^n
+        y = G + disc * q2                                                            # disc = gamma^n (0 at episode end)
         q = self.critic.forward(np.hstack([s, a]))[:, 0]
         g, _ = self.critic.backward((2.0 * (q - y) / c.batch)[:, None])
         self.critic.adam(g)

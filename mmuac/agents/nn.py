@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:48:43 2026
+Created on Sun Dec 27 01:00:53 2026
 
 @author: Exaud
 """
 
-from __future__ import annotations
-
 import numpy as np
+from __future__ import annotations
 
 
 class MLP:
@@ -35,8 +34,6 @@ class MLP:
         return h
 
     def backward(self, dout):
-        """dout = dLoss/d(output). 
-        Returns grads aligned with params(), dLoss/dx."""
         grads = [None] * (2 * len(self.W))
         d = dout * (self.cache[-1] * (1.0 - self.cache[-1]) if self.out == "sigmoid" else 1.0)
         for i in reversed(range(len(self.W))):

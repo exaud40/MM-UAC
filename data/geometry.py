@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:39:11 2026
+Created on Sat Dec 26 13:29:27 2026
 
 @author: Exaud
 """
@@ -106,6 +106,9 @@ def main():
     a = ap.parse_args()
     rng = np.random.default_rng(0)
     files = sorted(glob.glob(os.path.join(a.root, "**", "*_labels.json"), recursive=True))
+    if not files:
+        raise SystemExit(f"no *_labels.json found under {a.root}\n--root must be the folder where the OSDaR23 archives are extracted (it contains the sequence folders, each with its *_labels.json)")
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     pairs, classes = defaultdict(list), defaultdict(list)
     first_ol = None
     for i, lp in enumerate(files):
@@ -123,11 +126,11 @@ def main():
         cu, cv, med, kept = radar_fit(pairs["radar"][:MAX_PAIRS])
         say(f"u = {cu[0]:.4f} x + {cu[1]:.4f} y + {cu[2]:.2f}")
         say(f"v = {cv[0]:.4f} x + {cv[1]:.4f} y + {cv[2]:.2f}")
-        say(f"median residual {med:.1f} px, inliers {100 * kept:.0f} %  (expected scale 2.857 px/m, image 2856 x 1428)")
+        say(f"median residual {med:.1f} px, inliers {100 * kept:.0f} %  ")
     else:
         say("not enough radar pairs")
 
-    say("\n=== cameras: best axis convention (hit = projected cuboid centre inside the 1.5x dilated 2-D box) ===")
+    say("\n=== cameras: best axis convention  ===")
     for s in sorted(k for k in pairs if k != "radar"):
         if len(pairs[s]) < 20 or s not in first_ol["streams"]:
             continue
@@ -140,7 +143,7 @@ def main():
         for h, name, M in top:
             say(f"   hit {100 * h:5.1f} %  {name}  axis matrix {M}")
 
-    say("\n=== LiDAR cuboid statistics per class: centre percentiles (1/50/99) and median size (x y z extent) ===")
+    say("\n=== LiDAR cuboid statistics per class: centre percentiles and median size ===")
     for typ in sorted(classes, key=lambda t: -len(classes[t])):
         v = np.array(classes[typ])
         pc = lambda j: "/".join(f"{np.percentile(v[:, j], q):.1f}" for q in (1, 50, 99))

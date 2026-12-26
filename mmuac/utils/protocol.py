@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:58:23 2026
+Created on Sat Dec 26 14:02:45 2026
 
 @author: Exaud
 """
 
+import numpy as np
 from __future__ import annotations
 import itertools
-import numpy as np
 from config import SKIP, Config
 from mmuac.agents import DBAG, DDPG, MMUAC, to_env_action
 from mmuac.envs import OffloadingEnv, RealData
@@ -18,8 +18,7 @@ METHODS = ("mddpg", "ddpg", "dbag", "mmuac")
 
 
 def to_mddpg(a):
-    """M-DDPG policy: every sensor at level 0, 
-    ...the migration bit from the first actor output."""
+
     return np.array([0, 0, 0, float(a[0] > 0.5)])
 
 
@@ -33,8 +32,6 @@ def episode_stats(env, policy, seed, pool):
 
 
 def live(cfg, data, policy, seeds):
-    """Run `policy` on the test episodes `seeds`; 
-    returns mean metrics and the per-episode mean cost."""
     env = OffloadingEnv(cfg, data, 0)
     infos, ep_costs = [], []
     for s in seeds:
@@ -50,7 +47,6 @@ def live(cfg, data, policy, seeds):
 
 
 def evaluate(cfg, data, policy, eval_eps):
-    """Mean metrics of `policy` on the first `eval_eps` evaluation episodes of the test pool."""
     env = OffloadingEnv(cfg, data, 0)
     infos = [i for e in range(eval_eps) for i in episode_stats(env, policy, EVAL_SEED0 + e, "test")]
     g = lambda k: float(np.mean([x[k] for x in infos]))
@@ -58,7 +54,6 @@ def evaluate(cfg, data, policy, eval_eps):
 
 
 def make_agent(kind: str, obs_dim: int, cfg: Config, seed: int, discount=None, gamma=None):
-    """kind: 'mddpg' | 'ddpg' | 'dbag' | 'mmuac'. `discount` is the DDPG discount, `gamma` the discount of the MM-UAC target."""
     if kind == "mmuac":
         return MMUAC(obs_dim, cfg, seed=seed, **({} if gamma is None else {"gamma": gamma}))
     if kind == "dbag":
@@ -67,7 +62,6 @@ def make_agent(kind: str, obs_dim: int, cfg: Config, seed: int, discount=None, g
 
 
 def train(kind, cfg, data, episodes, seed, discount=None, gamma=None):
-    """Train one learner online on the training pool; returns the greedy policy and the mean cost per training episode."""
     env = OffloadingEnv(cfg, data, seed)
     ag = make_agent(kind, env.obs_dim, cfg, seed, discount, gamma)
     conv = to_mddpg if kind == "mddpg" else to_env_action
@@ -98,8 +92,6 @@ def train(kind, cfg, data, episodes, seed, discount=None, gamma=None):
 
 
 def eta_rule(data: RealData, base_cfg: Config, k: float):
-    """Accuracy weight eta = k * base_ref / delta, where delta is the measured F1 gain of LiDAR and base_ref the mean non-accuracy
-    cost of the reference action 'LiDAR at level 1, migrate' on training episodes; k = 1 puts the value of accuracy at break-even."""
     env = OffloadingEnv(base_cfg.with_overrides(bw_mode="equal"), data, 0)
     ref = np.array([SKIP, 1, SKIP, 1.0])
     base = np.mean([i["base"] for e in range(3) for i in episode_stats(env, lambda o: ref, STATIC_SEED0 + 50 + e, "train")])
@@ -107,8 +99,6 @@ def eta_rule(data: RealData, base_cfg: Config, k: float):
 
 
 def collect(env, seeds, pool):
-    """Run every one of the 128 fixed actions on the same episodes; returns the cost of every task for every action (128, tasks),
-    the two action-independent features of every task and its episode seed."""
     cols, ref = [], None
     for act in ACTIONS:
         c, f, e = [], [], []

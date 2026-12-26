@@ -1,17 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Dec 23 21:55:34 2026
+Created on Sat Dec 26 14:05:28 2026
 
 @author: Exaud
 """
-
-
 import csv
 import math
 import numpy as np
+from __future__ import annotations
 from config import SKIP, Config
 from mmuac.bandwidth import solve_equal, solve_optimal
-from __future__ import annotations
 from mmuac.envs.rail import RailEnv
 
 MOD = ("camera", "lidar", "radar")
@@ -45,8 +43,7 @@ class RealData:
         return list(self.pool[pool].keys())
 
     def delta_lidar(self):
-        """Measured F1 gain of receiving LiDAR (mask 2) against camera
-        ...and radar only (mask 5) at level 0, over frames with ground truth."""
+        """Measured F1 gain of receiving LiDAR...mask 2.. against camera and radar only...mask 5 at level 0, over frames with ground truth."""
         m = self.n_gt > 0
         return float(self.acc[m, 0, 2].mean() - self.acc[m, 0, 5].mean())
 
@@ -77,7 +74,7 @@ class OffloadingEnv(RailEnv):
             gids.append(g)
             pos += 1
         self.frames, self.gids = np.array(frames), gids
-        self.bits = d.bits[self.frames]                          # n, 3 sensors, 3 levels
+        self.bits = d.bits[self.frames]                          # (n, 3 sensors, 3 levels)
         self.D = self.bits[:, :, 0].sum(1)
         self.last_conf = 0.6
         self.k = 0
@@ -89,7 +86,7 @@ class OffloadingEnv(RailEnv):
             oh[self.data.gidx[self.gids[self.k]]] = 1.0
         return np.concatenate([base, [self.last_conf], oh])
 
-    # for one upload>>>bandwidth allocation and arrival times
+    # one upload: bandwidth allocation and arrival times 
     def _upload(self, d, e, dist, fade):
         c = self.cfg
         B = c.bandwidth_hz / c.n_users
