@@ -23,12 +23,12 @@ python main.py data-detector table --cache dataset/cache_ladder --ckpt dataset/d
 Paths and all settings are in `config.py`.
 
 ```bash
-python main.py bandwidth        # convex vs. equal bandwidth split      -> results/bandwidth/
-python main.py sweeps           # cost vs. lambda, interval, MEC speed  -> results/sweeps/
-python main.py online-learning  # online learners vs. best fixed action -> results/online_learning/
+python main.py bandwidth        
+python main.py sweeps           
+python main.py online-learning  
 
-python main.py plot-bandwidth   # figures/fig_bandwidth.pdf
-python main.py plot-sweeps      # figures/fig_sweeps.pdf
+python main.py plot-bandwidth   
+python main.py plot-sweeps     
 python main.py plot-online-learning
 ```
 
